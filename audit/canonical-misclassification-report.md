@@ -168,7 +168,28 @@ GSC was not accessible from this environment. For the target URL, record:
 If the indexed version shows B's canonical or B's content, the report predates the
 current deployment; request validation only after confirming a fresh crawl.
 
-## 8. Root-cause assessment
+## 8. GSC observations supplied by the site owner (2026-12-12)
+
+- **B** (`/es/blog/how-to-make-potato-and-salted-pork-cakes/`):
+  - Status: **URL is on Google** (indexed, HTTPS, no manual action shown).
+  - **Last crawl: 2026-11-19** — seven days after the hreflang/redirect
+    deployment (`54dfa30`), so Google has a post-fix copy of B.
+- B being indexed and freshly crawled is expected and does **not** validate
+  Google's choice of B as A's canonical; canonical selection is evaluated per URL.
+- A public web search (non-GSC backend) returns A at its own URL with the correct
+  Spanish title, i.e. A is present in search indexes.
+- **Crawl-budget signal:** B's last crawl is 23 days before this audit. On a
+  1,134-URL site that is 92% machine-translated thin pages, recrawl is slow; A's
+  "Google-selected canonical" may therefore still reflect a pre-2026-11-12 crawl.
+  This is consistent with the stale-index hypothesis and argues for a manual
+  "Request indexing" on A rather than a code change.
+
+**Still required to close the case:** A's URL Inspection must show its own last
+crawl date and Google-selected canonical. If A was crawled after 2026-11-12 and
+Google still selects B, the remaining cause is Google clustering/quality
+suppression, not a technical defect.
+
+## 9. Root-cause assessment
 
 | Hypothesis | Evidence | Verdict |
 |---|---|---|

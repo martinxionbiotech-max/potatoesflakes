@@ -15,6 +15,9 @@ therefore **verification and monitoring**, not a code rewrite.
 
 2. **Request a fresh crawl only after confirming the live response**
    - Use "Request indexing" / "Validate fix" in GSC for A.
+   - B's last crawl was **2026-11-19**, 23 days ago, on a 1,134-URL site that is
+     mostly thin translated pages — recrawl is slow, so A may still be judged on a
+     pre-2026-11-12 copy.
    - Do **not** request reindexing before the live URL is confirmed (it is:
      200, self-canonical, 14 hreflang, correct body).
 
