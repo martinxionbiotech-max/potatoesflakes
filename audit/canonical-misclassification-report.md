@@ -45,7 +45,7 @@ is documented for dashboard-only deployment.
 
 ## 2. Host duplication evidence
 
-| Check | apex | www |
+| Check | apex | www (before fix) |
 |---|---|---|
 | HTTP status | 200 | **200 (no redirect)** |
 | Astro generator | Astro v5.18.2 | Astro v5.18.2 |
@@ -146,10 +146,13 @@ export async function onRequest(context) {
 
 - 301 preserves path and query string; apex requests pass through.
 - `scripts/test-host-redirect.mjs` covers www article/query/root and apex
-  passthrough: **5/5 assertions pass**.
-- Deployment: this activates on the next Cloudflare Pages deployment from the repo.
-  If the project is manual-upload or not Git-connected, use a Cloudflare **Redirect
-  Rule** instead: if `http.host eq "www.potatoesflakes.com"` → static
+  passthrough: **5/5 assertions pass**; also verified in `wrangler pages dev`.
+- **Deployed and live-verified 2026-12-12 (commit `b6ab4d1`):**
+  - `www` A with `?utm_source=x` → **301** `https://potatoesflakes.com/…?utm_source=x`
+  - `www` B → 301 apex B; `www/` → 301 apex; `www/yua/…` → 301 apex
+  - apex A → **200**, canonical = apex A
+- If the project is ever moved to manual upload without Functions, use a Cloudflare
+  **Redirect Rule** instead: if `http.host eq "www.potatoesflakes.com"` → static
   `https://potatoesflakes.com` + path, 301, preserve query string.
 - Do **not** use a Page Rule or `_redirects` for this: `_redirects` matches paths,
   not hosts.

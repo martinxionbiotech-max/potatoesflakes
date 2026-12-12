@@ -6,7 +6,7 @@ Astro build with no redirect; Google selected the www copy of A as canonical.
 
 ## P0 — Consolidate the host (the actual fix)
 
-1. **Deploy the www → apex redirect**
+1. **Deploy the www → apex redirect** — ✅ deployed 2026-12-12 (commit `b6ab4d1`)
    - Repo fix: `functions/_middleware.js` (301, preserves path + query).
    - Dashboard alternative: Cloudflare **Redirect Rule**
      `http.host eq "www.potatoesflakes.com"` → `https://potatoesflakes.com` + path,
