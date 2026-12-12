@@ -74,9 +74,18 @@ dashboard-only Worker or Cache Rule cannot be inspected directly. However:
 ## 6. Conclusion
 
 **No Cloudflare cache or routing defect was found.** The observed architecture
-cannot serve B's HTML for A's URL. If GSC still shows B as Google-selected
-canonical, the cause is upstream of Cloudflare (Google's index/clustering), not the
+cannot serve B's HTML for A's URL. If GSC still shows a different canonical, the
+cause is upstream of Cloudflare (host-level duplication or Google's index), not the
 edge cache.
+
+## 6a. Post-audit change (host consolidation)
+
+The confirmed root cause was host duplication, not cache: `www` served a second
+copy with no redirect. A Pages Function was added at `functions/_middleware.js`
+that 301s `www.potatoesflakes.com/*` to the apex before asset handling. It performs
+no HTML caching and does not rewrite article paths; it only changes the host.
+Production activation requires the next Pages deployment (or the equivalent
+Cloudflare Redirect Rule). See `canonical-misclassification-report.md` §8.
 
 ## 7. If a dashboard Worker is later found
 

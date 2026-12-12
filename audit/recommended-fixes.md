@@ -1,70 +1,72 @@
 # Recommended Fixes — Canonical Misclassification
 
-**Context:** See `canonical-misclassification-report.md`. Current production and
-build are technically correct; no code defect was reproduced. These actions are
-therefore **verification and monitoring**, not a code rewrite.
+**Context:** See `canonical-misclassification-report.md`.
+**Root cause:** `www.potatoesflakes.com` and `potatoesflakes.com` both serve the same
+Astro build with no redirect; Google selected the www copy of A as canonical.
 
-## P0 — Do now (no code change)
+## P0 — Consolidate the host (the actual fix)
 
-1. **GSC URL Inspection on A**
-   - Record last crawl date, crawled-as, user-declared canonical, Google-selected
-     canonical, and the rendered HTML canonical.
-   - If the indexed version still shows B, compare its crawl date with the
-     **2026-11-12 deployment** (commit `54dfa30`: full hreflang fix + 559 redirects).
-     A crawl before that date is the likely explanation.
+1. **Deploy the www → apex redirect**
+   - Repo fix: `functions/_middleware.js` (301, preserves path + query).
+   - Dashboard alternative: Cloudflare **Redirect Rule**
+     `http.host eq "www.potatoesflakes.com"` → `https://potatoesflakes.com` + path,
+     301, preserve query string.
+   - Do **not** use `_redirects` (path-only) or a Page Rule.
 
-2. **Request a fresh crawl only after confirming the live response**
-   - Use "Request indexing" / "Validate fix" in GSC for A.
-   - B's last crawl was **2026-11-19**, 23 days ago, on a 1,134-URL site that is
-     mostly thin translated pages — recrawl is slow, so A may still be judged on a
-     pre-2026-11-12 copy.
-   - Do **not** request reindexing before the live URL is confirmed (it is:
-     200, self-canonical, 14 hreflang, correct body).
+2. **Verify the redirect after deploy**
 
-3. **Keep A's canonical self-referencing**
-   - Do not change A's canonical to B.
-   - Do not add a redirect from A to B.
+   ```bash
+   curl -sSI https://www.potatoesflakes.com/es/blog/potato-flakes-vs-potato-flour-what-are-the-differences-and-uses/ | head -5
+   ```
+
+   Expect `HTTP/2 301` and `location: https://potatoesflakes.com/...`.
+   Then confirm the apex URL still returns 200, self-canonical, 14 hreflang.
+
+3. **Fix GSC property + sitemap**
+   - GSC reported **no referring sitemap** for A. Use an **apex URL-prefix** property
+     or a **Domain** property (not the www property).
+   - Submit `https://potatoesflakes.com/sitemap-index.xml`.
+   - Confirm the sitemap contains only apex URLs (it does: 1,092/1,092).
+
+4. **Request indexing for A**
+   - URL Inspection → A → **Request indexing**.
+   - Do this **after** the www redirect is live, so the recrawl sees the 301.
+   - Do not change A's canonical to B and do not redirect A to B.
 
 ## P1 — Verify over the next 2–4 weeks
 
-4. Re-check GSC URL Inspection for A weekly. Acceptance: Google-selected canonical
-   becomes A (or Google drops the "Duplicate, Google chose different canonical"
-   status).
-5. Re-check the Spanish blog sample (10 URLs) for canonical/H1/title consistency.
-6. Keep `node scripts/verify.mjs` green in CI (11 assertions, 1,092 pages).
+5. Weekly URL Inspection for A. Acceptance:
+   - A is indexed;
+   - Google-selected canonical = `https://potatoesflakes.com/...` (apex A);
+   - the www URL drops out of the cluster.
+6. Check that `https://www.potatoesflakes.com/...` returns 301 for at least:
+   A, B, `/`, one `/yua/` URL, one `/ko/` URL (the referrers GSC listed).
+7. Keep both test suites green:
 
-## P2 — Site-level context (from 2026-11 audit)
+   ```bash
+   npm ci && npm run build
+   node scripts/verify.mjs              # 11 assertions
+   node scripts/test-host-redirect.mjs  # 5 assertions
+   ```
 
-7. The site's deeper problem is **scaled machine-translated thin content**
-   (1,044 of 1,134 URLs translated; source English blog median 212 words). Google's
-   quality suppression is a plausible reason it distrusts translated clusters and
-   picks an older URL as representative. The durable fix is content strategy:
-   reduce the number of translated slugs, deepen the English source articles, and
-   keep translations only for pages with proven demand.
-8. Keep the 2026-11-12 hreflang fix deployed (it was the main technical repair).
+## P2 — Site-level context (unchanged)
 
-## Regression tests (run after any future change)
+8. The deeper risk is **scaled machine-translated thin content** (1,044 of 1,134
+   URLs translated; English blog median 212 words). Fix by reducing translated
+   slugs and deepening source articles, not by adding more redirects.
+9. Keep the 2026-11-12 hreflang fix deployed.
 
-```bash
-npm ci && npm run build
-node scripts/verify.mjs          # 11 assertions
-python3 scripts/canonical_investigation.py   # rebuilds both CSVs
-```
+## Acceptance criteria
 
-Acceptance criteria:
-
-- `audit/article-route-integrity.csv`: every row `self_canonical=yes` (currently
-  1,134 / 1,134).
-- `audit/canonical-hreflang-validation.csv`: A's 14 alternates all HTTP 200,
-  canonical self, `links_back=yes`.
-- A live response: `<link rel="canonical">` equals A, title/H1/date = 2024-07-10
-  article, `cf-cache-status: DYNAMIC`.
+- `curl -I https://www.potatoesflakes.com/<any-path>` → **301** to apex.
+- `audit/article-route-integrity.csv`: 1,134/1,134 `self_canonical=yes`.
+- `audit/host-canonicalization.csv`: www rows show 301 after deploy; apex rows 200.
+- GSC: A indexed, Google-selected canonical = apex A.
 
 ## Do-not-do list
 
-- Do not change A's canonical to B.
-- Do not 301 A to B or B to A.
+- Do not canonical A to B or redirect A↔B.
+- Do not keep both hosts live with a canonical hint; Google already overrode it.
 - Do not purge the whole Cloudflare cache or disable caching globally.
-- Do not request reindexing before the live URL is verified.
-- Do not "fix" hreflang by removing the cluster; it is currently valid and
-  reciprocal.
+- Do not request indexing before the www redirect is live.
+- Do not remove the hreflang cluster; it is valid and reciprocal.
