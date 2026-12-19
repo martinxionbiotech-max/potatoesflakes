@@ -1,0 +1,74 @@
+{
+ "http://potatoesflakes.com/": {
+  "final_code": "200",
+  "redirects": "1",
+  "final_url": "https://potatoesflakes.com/",
+  "time": "0.187567",
+  "ssl": "0",
+  "first_status": "301",
+  "first_location": "https://potatoesflakes.com/"
+ },
+ "https://potatoesflakes.com/": {
+  "final_code": "200",
+  "redirects": "0",
+  "final_url": "https://potatoesflakes.com/",
+  "time": "0.099029",
+  "ssl": "0",
+  "first_status": "200",
+  "first_location": null
+ },
+ "http://www.potatoesflakes.com/": {
+  "final_code": "200",
+  "redirects": "2",
+  "final_url": "https://potatoesflakes.com/",
+  "time": "0.277981",
+  "ssl": "0",
+  "first_status": "301",
+  "first_location": "https://www.potatoesflakes.com/"
+ },
+ "https://www.potatoesflakes.com/": {
+  "final_code": "200",
+  "redirects": "1",
+  "final_url": "https://potatoesflakes.com/",
+  "time": "0.140999",
+  "ssl": "0",
+  "first_status": "301",
+  "first_location": "https://potatoesflakes.com/"
+ },
+ "https://www.potatoesflakes.com/about-us/": {
+  "final_code": "200",
+  "redirects": "1",
+  "final_url": "https://potatoesflakes.com/about-us/",
+  "time": "0.148555",
+  "ssl": "0",
+  "first_status": "301",
+  "first_location": "https://potatoesflakes.com/about-us/"
+ },
+ "https://www.potatoesflakes.com/about-us/?a=1&b=2": {
+  "final_code": "200",
+  "redirects": "1",
+  "final_url": "https://potatoesflakes.com/about-us/?a=1&b=2",
+  "time": "0.403230",
+  "ssl": "0",
+  "first_status": "301",
+  "first_location": "https://potatoesflakes.com/about-us/?a=1&b=2"
+ },
+ "http://potatoesflakes.com/about-us/?a=1": {
+  "final_code": "200",
+  "redirects": "1",
+  "final_url": "https://potatoesflakes.com/about-us/?a=1",
+  "time": "0.147921",
+  "ssl": "0",
+  "first_status": "301",
+  "first_location": "https://potatoesflakes.com/about-us/?a=1"
+ },
+ "https://potatoesflakes.com/es/blog/potato-flakes-vs-potato-flour-what-are-the-differences-and-uses/": {
+  "final_code": "200",
+  "redirects": "0",
+  "final_url": "https://potatoesflakes.com/es/blog/potato-flakes-vs-potato-flour-what-are-the-differences-and-uses/",
+  "time": "0.147924",
+  "ssl": "0",
+  "first_status": "200",
+  "first_location": null
+ }
+}
