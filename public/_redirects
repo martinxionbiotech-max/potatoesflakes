@@ -84,7 +84,6 @@
 
 # WordPress Cantonese locale prefix (/zh/) -> Astro locale (/yua/)
 /zh/  /yua/  301
-/zh/*  /yua/:splat  301
 
 # Legacy WordPress flat blog URLs -> /blog/<slug>/ (auto-generated 2026-11-12, audit P0-3)
 /are-potato-flakes-gluten-free-let-a-manufacturer-tell-you/  /blog/are-potato-flakes-gluten-free-let-a-manufacturer-tell-you/  301
@@ -646,3 +645,13 @@
 /tr/why-use-potato-flakes-what-are-the-applications/  /tr/blog/why-use-potato-flakes-what-are-the-applications/  301
 /vi/why-use-potato-flakes-what-are-the-applications/  /vi/blog/why-use-potato-flakes-what-are-the-applications/  301
 /yua/why-use-potato-flakes-what-are-the-applications/  /yua/blog/why-use-potato-flakes-what-are-the-applications/  301
+
+# Legacy WordPress zh-tw locale prefix (see GSC 404 report, 2026-12)
+/zh-tw/the-latest-national-standard-for-potato-flakes-in-china-in-2024-effective-from-may-14th/  /yua/blog/the-latest-national-standard-for-potato-flakes-in-china-in-2024-effective-from-may-14th/  301
+/zh-tw/  /yua/  301
+
+# ── Dynamic rules MUST be last ──────────────────────────────────────────────
+# Cloudflare Pages counts every rule after the first dynamic rule (* or :name)
+# toward the 100-dynamic-rule budget; once that budget is exhausted the rest of
+# the file is silently skipped. Keep all static rules above these lines.
+/zh/*  /yua/:splat  301

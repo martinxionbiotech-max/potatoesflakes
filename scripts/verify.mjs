@@ -141,6 +141,22 @@ missingRedirect.length
   ? fail('旧博客 URL 全部 301', `${missingRedirect.length} 个 slug 缺 301，例如 ${missingRedirect[0]}`)
   : pass('旧博客 URL 全部 301', `${blogSlugs.length} 个 slug × 13 语言`);
 
+// 11. _redirects 顺序：动态规则（含 * 或 :placeholder）必须排在所有静态规则之后。
+// Cloudflare Pages 会把「第一条动态规则之后的所有规则」计入 100 条动态规则配额，
+// 配额用完后剩余规则被静默丢弃（2026-12 实测：/zh/* 之后的 460 条静态 301 全部失效）。
+{
+  const ruleLines = redirects.split('\n').map((l) => l.trim()).filter((l) => l && !l.startsWith('#'));
+  const srcOf = (l) => l.split(/\s+/)[0];
+  const isDynamic = (l) => /[*:]/.test(srcOf(l));
+  const firstDyn = ruleLines.findIndex(isDynamic);
+  const staticAfter = firstDyn >= 0 ? ruleLines.slice(firstDyn + 1).filter((l) => !isDynamic(l)).length : 0;
+  const staticCount = ruleLines.filter((l) => !isDynamic(l)).length;
+  const dynCount = ruleLines.length - staticCount;
+  staticAfter === 0
+    ? pass('_redirects 动态规则排在最后', `静态 ${staticCount} 条 + 动态 ${dynCount} 条`)
+    : fail('_redirects 动态规则排在最后', `${staticAfter} 条静态规则位于动态规则之后，会被 Cloudflare 丢弃`);
+}
+
 // ── 输出 ──
 console.log('\n' + '═'.repeat(72));
 console.log(`potatoesflakes.com 构建校验   页面 ${pages.length} / 可索引 ${indexable.length}`);
